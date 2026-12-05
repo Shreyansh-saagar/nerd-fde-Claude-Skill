@@ -100,13 +100,17 @@ flowchart TB
 
 ## Installation
 
-### Prerequisites
+Choose [Claude Code](#claude-code) or [Codex](#codex).
+
+### Claude Code
+
+#### Prerequisites
 
 1. **Claude Code** installed and authenticated. Follow the [official setup guide](https://code.claude.com/docs/en/setup).
 2. **Git** access to GitHub.
 3. **Python 3** on your `PATH` for the `core` guard hook (`python3`).
 
-### Option A: Install from GitHub (recommended)
+#### Option A: Install from GitHub (recommended)
 
 Start a Claude Code session, then add the repository as a plugin marketplace:
 
@@ -128,7 +132,7 @@ Install the core plugin **first**, followed by any workflows you want:
 
 Run `/plugin` to inspect installed plugins. If the newly installed skills do not appear, restart your Claude Code session.
 
-### Option B: Use a local checkout
+#### Option B: Use a local checkout
 
 ```bash
 git clone https://github.com/Shreyansh-saagar/nerd-fde-Claude-Skill.git
@@ -146,7 +150,7 @@ Then install plugins using the same `plugin@nerd-fde` commands above. This is us
 > [!TIP]
 > Claude Code also supports plugin-management commands from the shell. The `/plugin ...` commands above are intended for an active Claude Code session. See the [official plugin documentation](https://code.claude.com/docs/en/plugins) for installation scopes, updating, and troubleshooting.
 
-### Verify your setup
+#### Verify your setup
 
 In Claude Code, try:
 
@@ -164,189 +168,27 @@ python3 -I core/hooks/test_guard.py
 
 This test suite exercises the command guard's decisions; it is **not** a complete end-to-end Claude Code integration test.
 
-## Install in Codex
+### Codex
 
-With a current Codex CLI, run this PowerShell command to register the marketplace and install all five plugins:
+1. Install and authenticate a current [Codex CLI](https://developers.openai.com/codex/cli/). Make sure Git can reach GitHub. To enable the optional guard, make Python 3 available as `python`.
+2. Run the command for your shell. It registers the marketplace and installs all five plugins.
+
+**Windows PowerShell**
 
 ```powershell
 & { codex plugin marketplace add Shreyansh-saagar/nerd-fde-Claude-Skill; if ($LASTEXITCODE -ne 0) { return }; foreach ($plugin in 'core','dev','qa','pm','general') { codex plugin add "$plugin@nerd-fde"; if ($LASTEXITCODE -ne 0) { return } } }
 ```
 
-On Bash or Zsh:
+**Bash or Zsh**
 
 ```bash
 codex plugin marketplace add Shreyansh-saagar/nerd-fde-Claude-Skill && (for plugin in core dev qa pm general; do codex plugin add "$plugin@nerd-fde" || exit $?; done)
 ```
 
-Run `codex plugin list --marketplace nerd-fde` to check the install. Start a fresh Codex session and use the `<div align="center">
-  <img src="assets/logo.png" alt="nerd-fde mascot: a nerdy Forward Deployed Engineer robot with glasses, laptop, and deployment backpack" width="260" />
+3. Run `codex plugin list --marketplace nerd-fde` and check that `core`, `dev`, `qa`, `pm`, and `general` are installed.
+4. Start a fresh Codex session. Open the `$` skill picker, select **principles** and **review**, and ask for a review of your uncommitted changes. Put Codex project instructions in `AGENTS.md`.
 
-  # nerd-fde
-
-  **Your nerdy Forward Deployed Engineer, embedded in Claude Code.**
-
-  *Plan deliberately. Ship narrowly. Verify honestly.*
-
-  [![Claude Code](https://img.shields.io/badge/Built%20for-Claude%20Code-6B5B95?style=flat-square)](https://code.claude.com/docs/en/overview)
-  ![Version](https://img.shields.io/badge/version-0.1.0-00C9C8?style=flat-square)
-  ![Plugins](https://img.shields.io/badge/plugins-5-00C9C8?style=flat-square)
-  ![Skills](https://img.shields.io/badge/skills-29-00C9C8?style=flat-square)
-  ![Python](https://img.shields.io/badge/guard-Python%203-3776AB?style=flat-square)
-
-  [Why nerd-fde?](#why-nerd-fde) · [Install](#installation) · [Commands](#command-catalog) · [How it works](#how-it-works) · [Safety](#guardrails-and-safety) · [Contributing](#contributing)
-</div>
-
----
-
-> [!NOTE]
-> **FDE = Forward Deployed Engineer.** In this project, it means an engineering-minded AI assistant that adapts to the codebase in front of it: understanding the environment, respecting local conventions, coordinating work, and validating changes before calling them done. It is **not** a claim of autonomous deployment or a replacement for human review.
-
-## Why nerd-fde?
-
-AI coding assistants are fast. They can also be *too* fast: modifying code before the problem is understood, taking liberties with scope, or declaring success without proof.
-
-**nerd-fde** packages a developer's recurring Claude Code instructions into named, reusable workflows. It originated from an analysis of roughly **1,300 prompts (July–November 2026)**: about **40% development, 30% QA, 15% project management, and 15% general learning/communication**.
-
-Instead of repeating:
-
-> “Check the existing architecture first. Propose a minimal plan. Don't edit until I approve. Test the actual behaviour. Don't commit or push silently.”
-
-…use a workflow that already knows those rules.
-
-### What you get
-
-- **29 skills across 5 plugins** — development, QA, PM, general assistance, and shared core rules.
-- **Named commands** like `/dev:implement`, `/qa:regression`, and `/pm:jira-comment`.
-- **Four opt-in auto-pick routers** that select a more specific command for your request.
-- **Plan → approval → implementation → verification** as the default development sequence.
-- **Repository-aware rules** via each project's `CLAUDE.md`.
-- **A lightweight Python `PreToolUse` hook** that asks before commits/pushes and blocks selected high-risk actions.
-- **No toolkit-owned MCP server, backend, account, or subscription.** Claude Code itself and optional integrations have their own requirements/costs.
-
-## Visual overview
-
-### Prompt distribution that inspired nerd-fde
-
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': { 'primaryColor':'#22D3EE', 'primaryTextColor':'#0F172A', 'primaryBorderColor':'#0891B2', 'secondaryColor':'#FDE047', 'secondaryTextColor':'#111827', 'secondaryBorderColor':'#F59E0B', 'tertiaryColor':'#F9A8D4', 'tertiaryTextColor':'#111827', 'tertiaryBorderColor':'#DB2777', 'lineColor':'#8B5CF6', 'clusterBkg':'#DCFCE7', 'clusterBorder':'#22C55E', 'defaultLinkColor':'#8B5CF6', 'edgeLabelBackground':'#FFFFFF', 'pie1':'#06B6D4', 'pie2':'#8B5CF6', 'pie3':'#F59E0B', 'pie4':'#22C55E', 'pie5':'#FB7185', 'pieOuterStrokeColor':'#FFFFFF', 'pieSectionTextColor':'#111827', 'pieTitleTextColor':'#111827' }}}%%
-pie showData
-    title Prompt distribution behind nerd-fde
-    "Development" : 40
-    "QA" : 30
-    "Project management" : 15
-    "General / learning" : 15
-```
-
-### How nerd-fde works
-
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': { 'primaryColor':'#22D3EE', 'primaryTextColor':'#0F172A', 'primaryBorderColor':'#0891B2', 'secondaryColor':'#FDE047', 'secondaryTextColor':'#111827', 'secondaryBorderColor':'#F59E0B', 'tertiaryColor':'#F9A8D4', 'tertiaryTextColor':'#111827', 'tertiaryBorderColor':'#DB2777', 'lineColor':'#8B5CF6', 'clusterBkg':'#DCFCE7', 'clusterBorder':'#22C55E', 'defaultLinkColor':'#8B5CF6', 'edgeLabelBackground':'#FFFFFF', 'pie1':'#06B6D4', 'pie2':'#8B5CF6', 'pie3':'#F59E0B', 'pie4':'#22C55E', 'pie5':'#FB7185', 'pieOuterStrokeColor':'#FFFFFF', 'pieSectionTextColor':'#111827', 'pieTitleTextColor':'#111827' }}}%%
-flowchart LR
-    A[User request] --> B{Specific command or auto-pick router?}
-    B -->|Specific command| C[Chosen skill]
-    B -->|Router| D[Best-fit skill selected]
-    C --> E[Load core principles]
-    D --> E
-    E --> F[Read project CLAUDE.md]
-    F --> G[Understand the codebase and constraints]
-    G --> H[Plan the smallest safe change]
-    H --> I{Needs approval?}
-    I -->|Yes| J[Wait for user approval]
-    I -->|No| K[Proceed]
-    J --> K[Implement narrowly]
-    K --> L[Verify with tests or evidence]
-    L --> M[Report what changed and what was tested]
-```
-
-### Toolkit structure at a glance
-
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': { 'primaryColor':'#22D3EE', 'primaryTextColor':'#0F172A', 'primaryBorderColor':'#0891B2', 'secondaryColor':'#FDE047', 'secondaryTextColor':'#111827', 'secondaryBorderColor':'#F59E0B', 'tertiaryColor':'#F9A8D4', 'tertiaryTextColor':'#111827', 'tertiaryBorderColor':'#DB2777', 'lineColor':'#8B5CF6', 'clusterBkg':'#DCFCE7', 'clusterBorder':'#22C55E', 'defaultLinkColor':'#8B5CF6', 'edgeLabelBackground':'#FFFFFF', 'pie1':'#06B6D4', 'pie2':'#8B5CF6', 'pie3':'#F59E0B', 'pie4':'#22C55E', 'pie5':'#FB7185', 'pieOuterStrokeColor':'#FFFFFF', 'pieSectionTextColor':'#111827', 'pieTitleTextColor':'#111827' }}}%%
-flowchart TB
-    subgraph Marketplace[nerd-fde marketplace]
-        Core[core - principles and setup]
-        Dev[dev - implementation]
-        QA[qa - verification]
-        PM[pm - planning]
-        General[general - learning]
-    end
-
-    User[Claude Code user] --> Marketplace
-    Core --> Dev
-    Core --> QA
-    Core --> PM
-    Core --> General
-```
-
-## Installation
-
-### Prerequisites
-
-1. **Claude Code** installed and authenticated. Follow the [official setup guide](https://code.claude.com/docs/en/setup).
-2. **Git** access to GitHub.
-3. **Python 3** on your `PATH` for the `core` guard hook (`python3`).
-
-### Option A: Install from GitHub (recommended)
-
-Start a Claude Code session, then add the repository as a plugin marketplace:
-
-```text
-/plugin marketplace add Shreyansh-saagar/nerd-fde-Claude-Skill
-```
-
-Install the core plugin **first**, followed by any workflows you want:
-
-```text
-/plugin install core@nerd-fde
-/plugin install dev@nerd-fde
-/plugin install qa@nerd-fde
-/plugin install pm@nerd-fde
-/plugin install general@nerd-fde
-```
-
-**Want the smallest setup?** Install `core` and `dev`; add the other plugins as needed. Each plugin is installed separately; adding the marketplace does **not** install all five.
-
-Run `/plugin` to inspect installed plugins. If the newly installed skills do not appear, restart your Claude Code session.
-
-### Option B: Use a local checkout
-
-```bash
-git clone https://github.com/Shreyansh-saagar/nerd-fde-Claude-Skill.git
-cd nerd-fde-Claude-Skill
-```
-
-Inside Claude Code, register the **absolute path** to this checkout as a marketplace:
-
-```text
-/plugin marketplace add /absolute/path/to/nerd-fde-Claude-Skill
-```
-
-Then install plugins using the same `plugin@nerd-fde` commands above. This is useful when modifying the toolkit locally.
-
-> [!TIP]
-> Claude Code also supports plugin-management commands from the shell. The `/plugin ...` commands above are intended for an active Claude Code session. See the [official plugin documentation](https://code.claude.com/docs/en/plugins) for installation scopes, updating, and troubleshooting.
-
-### Verify your setup
-
-In Claude Code, try:
-
-```text
-/core:principles
-/dev:review
-/general:explain Explain the entry point of this repository
-```
-
-`/dev:review` checks the current working-tree changes without deliberately editing them. You can also test the core hook directly from the cloned toolkit:
-
-```bash
-python3 -I core/hooks/test_guard.py
-```
-
-This test suite exercises the command guard's decisions; it is **not** a complete end-to-end Claude Code integration test.
-
- skill picker. For example, select **principles** and **review**, then ask for a review of your uncommitted changes. Where a skill names a Claude slash command, select the corresponding skill in Codex. Put Codex project instructions in `AGENTS.md`.
-
-The Codex guard requires Python 3 available as `python` and hook trust via `/hooks`. It applies the shared checks to supported shell calls. Since Codex's `PreToolUse` hook does not support requesting confirmation, normal Git commits and pushes detected by the guard are blocked inside Codex and can be run manually after review. The shell checks use the existing POSIX parser and do not cover PowerShell-specific aliases or syntax.
+To enable the guard, review and trust its hook via `/hooks`. When enabled, it blocks detected Git commits and pushes so you can run them manually after review. The shared guard uses a POSIX command parser, so PowerShell-specific aliases and syntax are outside its coverage.
 
 ## Quick start: a day in the field
 
