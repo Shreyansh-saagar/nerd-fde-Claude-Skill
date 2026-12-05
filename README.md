@@ -100,21 +100,31 @@ flowchart TB
 
 ## Installation
 
-### Prerequisites
+Choose [Claude Code](#claude-code) or [Codex](#codex).
+
+### Claude Code
+
+#### Prerequisites
 
 1. **Claude Code** installed and authenticated. Follow the [official setup guide](https://code.claude.com/docs/en/setup).
 2. **Git** access to GitHub.
 3. **Python 3** on your `PATH` for the `core` guard hook (`python3`).
 
-### Option A: Install from GitHub (recommended)
+#### Install from GitHub
 
-Start a Claude Code session, then add the repository as a plugin marketplace:
+From your terminal, register the marketplace with a sparse checkout. This keeps the branding site out of the local checkout.
+
+```powershell
+claude plugin marketplace add Shreyansh-saagar/nerd-fde-Claude-Skill --sparse .claude-plugin core dev qa pm general
+```
+
+For a full checkout, open Claude Code and use the original marketplace command:
 
 ```text
 /plugin marketplace add Shreyansh-saagar/nerd-fde-Claude-Skill
 ```
 
-Install the core plugin **first**, followed by any workflows you want:
+After registering the marketplace, open Claude Code and install the core plugin **first**, followed by any workflows you want:
 
 ```text
 /plugin install core@nerd-fde
@@ -128,7 +138,7 @@ Install the core plugin **first**, followed by any workflows you want:
 
 Run `/plugin` to inspect installed plugins. If the newly installed skills do not appear, restart your Claude Code session.
 
-### Option B: Use a local checkout
+#### Install from a local checkout
 
 ```bash
 git clone https://github.com/Shreyansh-saagar/nerd-fde-Claude-Skill.git
@@ -146,7 +156,7 @@ Then install plugins using the same `plugin@nerd-fde` commands above. This is us
 > [!TIP]
 > Claude Code also supports plugin-management commands from the shell. The `/plugin ...` commands above are intended for an active Claude Code session. See the [official plugin documentation](https://code.claude.com/docs/en/plugins) for installation scopes, updating, and troubleshooting.
 
-### Verify your setup
+#### Verify your setup
 
 In Claude Code, try:
 
@@ -163,6 +173,34 @@ python3 -I core/hooks/test_guard.py
 ```
 
 This test suite exercises the command guard's decisions; it is **not** a complete end-to-end Claude Code integration test.
+
+### Codex
+
+1. Install and authenticate a current [Codex CLI](https://developers.openai.com/codex/cli/). Make sure Git can reach GitHub. To enable the optional guard, make Python 3 available as `python`.
+2. Run the command for your shell. It registers the marketplace with a sparse checkout and installs all five plugins. The checkout excludes the branding site.
+
+**Windows PowerShell**
+
+```powershell
+& { codex plugin marketplace add Shreyansh-saagar/nerd-fde-Claude-Skill --sparse .agents/plugins --sparse core --sparse dev --sparse qa --sparse pm --sparse general; if ($LASTEXITCODE -ne 0) { return }; foreach ($plugin in 'core','dev','qa','pm','general') { codex plugin add "$plugin@nerd-fde"; if ($LASTEXITCODE -ne 0) { return } } }
+```
+
+**Bash or Zsh**
+
+```bash
+codex plugin marketplace add Shreyansh-saagar/nerd-fde-Claude-Skill --sparse .agents/plugins --sparse core --sparse dev --sparse qa --sparse pm --sparse general && (for plugin in core dev qa pm general; do codex plugin add "$plugin@nerd-fde" || exit $?; done)
+```
+
+   For a full checkout, register the marketplace with the command below, then run `codex plugin add <name>@nerd-fde` for each of `core`, `dev`, `qa`, `pm`, and `general`.
+
+   ```powershell
+   codex plugin marketplace add Shreyansh-saagar/nerd-fde-Claude-Skill
+   ```
+
+3. Run `codex plugin list --marketplace nerd-fde` and check that `core`, `dev`, `qa`, `pm`, and `general` are installed.
+4. Start a fresh Codex session. Open the `$` skill picker, select **principles** and **review**, and ask for a review of your uncommitted changes. Put Codex project instructions in `AGENTS.md`.
+
+To enable the guard, review and trust its hook via `/hooks`. When enabled, it blocks detected Git commits and pushes so you can run them manually after review. The shared guard uses a POSIX command parser, so PowerShell-specific aliases and syntax are outside its coverage.
 
 ## Quick start: a day in the field
 
