@@ -1,0 +1,6 @@
+{
+  "name": "qa",
+  "version": "0.1.0",
+  "description": "Quality assurance workflows",
+  "skills": "./skills/"
+}

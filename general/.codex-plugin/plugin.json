@@ -1,0 +1,6 @@
+{
+  "name": "general",
+  "version": "0.1.0",
+  "description": "General engineering and learning workflows",
+  "skills": "./skills/"
+}

@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I \"${PLUGIN_ROOT}/hooks/codex_guard.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

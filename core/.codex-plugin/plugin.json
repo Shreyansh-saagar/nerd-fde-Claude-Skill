@@ -1,0 +1,7 @@
+{
+  "name": "core",
+  "version": "0.1.0",
+  "description": "Shared workflow principles and guardrails",
+  "skills": "./skills/",
+  "hooks": "./hooks/codex-hooks.json"
+}
